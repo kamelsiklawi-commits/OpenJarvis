@@ -536,6 +536,12 @@ def create_app(
                 bluebubbles_password=webhook_config.get("bluebubbles_password", ""),
                 whatsapp_verify_token=webhook_config.get("whatsapp_verify_token", ""),
                 whatsapp_app_secret=webhook_config.get("whatsapp_app_secret", ""),
+                twilio_voice_allowed_callers=webhook_config.get(
+                    "twilio_voice_allowed_callers", ""
+                ),
+                twilio_voice_greeting=webhook_config.get("twilio_voice_greeting", ""),
+                twilio_voice_name=webhook_config.get("twilio_voice_name", ""),
+                twilio_voice_language=webhook_config.get("twilio_voice_language", ""),
             )
             app.include_router(webhook_router)
         except Exception as exc:

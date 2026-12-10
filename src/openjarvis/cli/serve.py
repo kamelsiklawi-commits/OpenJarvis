@@ -752,6 +752,12 @@ def serve(
         "bluebubbles_password": _os.environ.get("BLUEBUBBLES_PASSWORD", ""),
         "whatsapp_verify_token": _os.environ.get("WHATSAPP_VERIFY_TOKEN", ""),
         "whatsapp_app_secret": _os.environ.get("WHATSAPP_APP_SECRET", ""),
+        "twilio_voice_allowed_callers": _os.environ.get(
+            "TWILIO_VOICE_ALLOWED_CALLERS", ""
+        ),
+        "twilio_voice_greeting": _os.environ.get("TWILIO_VOICE_GREETING", ""),
+        "twilio_voice_name": _os.environ.get("TWILIO_VOICE_NAME", ""),
+        "twilio_voice_language": _os.environ.get("TWILIO_VOICE_LANGUAGE", ""),
     }
 
     # Wrap existing channel in ChannelBridge orchestrator

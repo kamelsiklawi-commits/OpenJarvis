@@ -89,6 +89,10 @@ def create_webhook_router(
     whatsapp_verify_token: str = "",
     whatsapp_app_secret: str = "",
     sendblue_channel: Any = None,
+    twilio_voice_allowed_callers: str = "",
+    twilio_voice_greeting: str = "",
+    twilio_voice_name: str = "",
+    twilio_voice_language: str = "",
 ) -> APIRouter:
     """Create a FastAPI router with webhook endpoints.
 
@@ -99,8 +103,37 @@ def create_webhook_router(
         whatsapp_verify_token: WhatsApp verification token.
         whatsapp_app_secret: WhatsApp app secret for HMAC.
         sendblue_channel: SendBlueChannel instance for reply-back.
+        twilio_voice_allowed_callers: Comma-separated phone numbers
+            allowed to talk to Jarvis by live phone call.  Empty means
+            every call is refused.
+        twilio_voice_greeting: What Jarvis says when it picks up.
+        twilio_voice_name: Twilio ``<Say>`` voice, e.g. ``Polly.Joanna``.
+        twilio_voice_language: Speech recognition language, e.g. ``en-US``.
     """
     router = APIRouter(prefix="/webhooks", tags=["webhooks"])
+
+    # ----------------------------------------------------------
+    # Twilio Voice (live phone calls)
+    # ----------------------------------------------------------
+
+    from openjarvis.server.voice_routes import register_voice_routes
+
+    voice_kwargs: dict[str, Any] = {}
+    if twilio_voice_greeting:
+        voice_kwargs["greeting"] = twilio_voice_greeting
+    if twilio_voice_name:
+        voice_kwargs["voice"] = twilio_voice_name
+    if twilio_voice_language:
+        voice_kwargs["language"] = twilio_voice_language
+    register_voice_routes(
+        router,
+        bridge=bridge,
+        # Looked up at call time so tests can patch it.
+        validate_signature=lambda *a: _validate_twilio_signature(*a),
+        twilio_auth_token=twilio_auth_token,
+        allowed_callers=twilio_voice_allowed_callers,
+        **voice_kwargs,
+    )
 
     # ----------------------------------------------------------
     # Twilio SMS
